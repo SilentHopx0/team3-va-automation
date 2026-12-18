@@ -1,0 +1,46 @@
+# Local development stack: PostgreSQL + backend.
+#
+#   cp backend/.env.example backend/.env   # set local secrets
+#   docker compose up --build
+#   curl http://localhost:8000/health
+#
+# The physical worker is NOT run in this compose file: it needs access to the
+# real Team 3 scanner machine (git, Semgrep/Gitleaks/Trivy, OpenVAS). Run it
+# directly on that machine with `python -m app.main` from worker/ — see
+# docs/WORKER_SETUP.md. It can point at this local backend with
+# API_BASE_URL=http://localhost:8000 (http is only allowed for localhost).
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: va
+      POSTGRES_PASSWORD: va-local-dev-password
+      POSTGRES_DB: va
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - va_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U va -d va"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build: ./backend
+    environment:
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-local-dev-webhook-secret-0123456789}
+      WORKER_TOKEN: ${WORKER_TOKEN:-local-dev-worker-token-0123456789}
+      DATABASE_URL: postgresql://va:va-local-dev-password@db:5432/va
+      APP_ENV: development
+      LOG_LEVEL: INFO
+      DB_STARTUP_CHECK: "true"
+    ports:
+      - "127.0.0.1:8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  va_pgdata:

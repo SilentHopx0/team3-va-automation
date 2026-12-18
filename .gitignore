@@ -1,0 +1,31 @@
+# Secrets — NEVER commit real environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+
+# Local Python environment
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Test / lint caches and local test databases
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.pytest-import-placeholder.db
+*.sqlite3
+
+# Worker runtime data (temporary checkouts and scanner artifacts)
+workspace/
+worker/workspace/
+
+# Local tooling
+.idea/
+.vscode/
+.DS_Store

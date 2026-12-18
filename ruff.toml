@@ -1,0 +1,24 @@
+# Ruff configuration for the Team 3 VA Automation project.
+line-length = 120
+target-version = "py312"
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF", "PL", "PIE"]
+ignore = [
+    # FastAPI uses Depends()/Body()/Header() as parameter defaults by design.
+    "B008",
+    # Scanner parsers and config validators are intentionally explicit and
+    # branchy; splitting them would obscure the validation order.
+    "PLR0911",
+    "PLR0912",
+    "PLR0913",
+    "PLR0915",
+    # Tests and lazy CLI imports keep imports local to speed up collection and
+    # to avoid import cycles between the worker modules.
+    "PLC0415",
+    # Assertion/status-code literals are self-explanatory in context.
+    "PLR2004",
+]
+
+[lint.per-file-ignores]
+"tests/*" = ["S101"]
