@@ -29,3 +29,5 @@ worker/workspace/
 .idea/
 .vscode/
 .DS_Store
+# Locally generated secret handoff files (never commit)
+.secrets-*
